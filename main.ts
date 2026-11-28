@@ -28,6 +28,16 @@ console.error(`copied entry.png (${bytes} bytes, ${dims.width}x${dims.height}) t
 if (bytes > 1048576) console.error('WARNING: entry.png is over the 1 MiB gate cap');
 if (dims.width > 1024 || dims.height > 1024) console.error('WARNING: entry.png is over the 1024x1024 gate cap');
 
+// The copy must be byte-identical to the source: read both back and compare,
+// so a failed or partial write is caught here instead of at the gate.
+const srcBytes = readFileSync(SRC);
+const dstBytes = readFileSync(DEST);
+if (!srcBytes.equals(dstBytes)) {
+  console.error('ERROR: the copied entry.png does not match the source');
+  process.exit(1);
+}
+console.error('verified: output matches the source byte for byte');
+
 /** Width and height from a PNG's IHDR chunk, read from its first bytes. */
 function pngSize(head: Buffer): { width: number; height: number } {
   const magic = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
